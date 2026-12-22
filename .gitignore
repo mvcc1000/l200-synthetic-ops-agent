@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.argolis.env
+*.tfstate
+*.tfstate.*
+.terraform/
+.adk/
+.DS_Store
+.pytest_cache/
+preflight_check.sh

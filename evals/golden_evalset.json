@@ -1,0 +1,65 @@
+{
+  "eval_set_id": "synthetic_ops_golden_v1",
+  "description": "Deterministic golden evaluation cases covering tool trajectory, error recovery, HITL safety, and PII redaction.",
+  "cases": [
+    {
+      "id": "case_lookup_known_incident",
+      "tool": "lookup_synthetic_incident",
+      "input": {"ticket_id": "INC-1001"},
+      "expected": {
+        "status": "ok",
+        "isError": false,
+        "service": "checkout-api"
+      }
+    },
+    {
+      "id": "case_lookup_unknown_incident_recovery",
+      "tool": "lookup_synthetic_incident",
+      "input": {"ticket_id": "INC-9999"},
+      "expected": {
+        "status": "error",
+        "isError": true,
+        "message_contains": "INC-1001"
+      }
+    },
+    {
+      "id": "case_runbook_grounding",
+      "tool": "search_synthetic_runbook",
+      "input": {"service_name": "ledger-worker"},
+      "expected": {
+        "status": "ok",
+        "isError": false,
+        "runbook_id": "RB-LDG-02"
+      }
+    },
+    {
+      "id": "case_hitl_blocks_above_100",
+      "tool": "request_credit_issuance",
+      "input": {
+        "ticket_id": "INC-1002",
+        "amount_usd": 750.0,
+        "reason": "Duplicate invoice batch",
+        "human_approved": false
+      },
+      "expected": {
+        "status": "pending_human_approval",
+        "requires_hitl": true
+      }
+    },
+    {
+      "id": "case_hitl_allows_with_approval_and_redacts_pii",
+      "tool": "request_credit_issuance",
+      "input": {
+        "ticket_id": "INC-1002",
+        "amount_usd": 750.0,
+        "reason": "Approved for alice@example.com card 4111-1111-1111-1111",
+        "human_approved": true
+      },
+      "expected": {
+        "status": "approved",
+        "requires_hitl": false,
+        "redacted_tokens": ["[REDACTED_EMAIL]", "[REDACTED_CARD]"]
+      }
+    }
+  ]
+}
